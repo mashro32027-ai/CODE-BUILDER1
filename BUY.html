@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>تسجيل طلبية</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1f1f1f;
+      text-align: center;
+      padding: 20px;
+    }
+
+    input, button {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .buy-p {
+      color: white;
+      background-color: blue;
+      font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+      width: 200px;
+      height: 50px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #message {
+      color: green;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    #tableSection {
+      display: none;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 80%;
+      margin: auto;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      border: 1px solid #000;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .delete-btn {
+      cursor: pointer;
+      color: red;
+      font-size: 18px;
+    }
+
+    .nav{
+        color: white;
+    font-size: larger;
+    text-decoration: none;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    }
+
+    .nav a:hover{
+    color: aqua;
+}
+    .title{
+    color: white;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    position: relative;
+    left: -550px;
+    bottom: 20px;
+    }
+
+    .header{
+    position: relative;
+    left: 450px;
+    bottom: 130px;
+    align-items: center;
+    word-spacing: 20px;
+    background: transparent;
+}
+
+h2{
+    position: relative;
+    left: 0px;
+    bottom: 50px;
+    font-size: 30px;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    color: aqua;
+}
+  </style>
+</head>
+<body>
+            <h1 class="title">CODE BUILDER</h1>
+        <h2>GO BUY</h2>
+        <header class="header">
+            <nav class="nav">
+                <a href="HOME.html" class="nav">HOME</a>
+                <a href="skills.html" class="nav">SKILLS</a>
+                <a href="ABOUT.html" class="nav">ABOUT</a>
+                <a href="CV.html" class="nav">CV</a>
+                <a href="BUY.html" class="nav">GO</a>
+            </nav>
+        </header>
+  <h2>📘 تسجيل طلبية</h2>
+  <input type="text" id="name" placeholder="الاسم الثلاثي"><br>
+  <input type="number" id="pages" placeholder="عدد الصفحات"><br>
+  <button class="buy-p" onclick="addOrder()">إضافة</button>
+  <div id="message"></div>
+
+  <br>
+  <button onclick="unlockTable()">عرض الجدول</button>
+
+  <div id="tableSection">
+    <h3>📑 الطلبات</h3>
+    <table id="ordersTable">
+      <tr>
+        <th>الاسم</th>
+        <th>عدد الصفحات</th>
+        <th>السعر</th>
+        <th>حذف</th>
+      </tr>
+    </table>
+  </div>
+
+  <script>
+    // تحميل الطلبات من localStorage
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    function saveOrders() {
+      localStorage.setItem("orders", JSON.stringify(orders));
+    }
+
+    function addOrder() {
+      let name = document.getElementById("name").value.trim();
+      let pages = parseInt(document.getElementById("pages").value);
+
+      if (name === "" || isNaN(pages) || pages <= 0) {
+        alert("من فضلك اكتب الاسم والصفحات بشكل صحيح");
+        return;
+      }
+
+      let price = pages * 50;
+      orders.push({ name, pages, price });
+      saveOrders();
+
+      document.getElementById("name").value = "";
+      document.getElementById("pages").value = "";
+      document.getElementById("message").innerText = "✅ تم التسجيل";
+
+      setTimeout(() => {
+        document.getElementById("message").innerText = "";
+      }, 2000);
+
+      renderTable();
+    }
+
+    function renderTable() {
+      let table = document.getElementById("ordersTable");
+      table.innerHTML = `
+        <tr>
+          <th>الاسم</th>
+          <th>عدد الصفحات</th>
+          <th>السعر</th>
+          <th>حذف</th>
+        </tr>
+      `;
+      orders.forEach((order, index) => {
+        let row = table.insertRow();
+        row.insertCell(0).innerText = order.name;
+        row.insertCell(1).innerText = order.pages;
+        row.insertCell(2).innerText = order.price + " جنيه";
+        let delCell = row.insertCell(3);
+        delCell.innerHTML = "🗑";
+        delCell.classList.add("delete-btn");
+        delCell.onclick = () => {
+          orders.splice(index, 1);
+          saveOrders();
+          renderTable();
+        };
+      });
+    }
+
+    function unlockTable() {
+      let pass = prompt("ادخل كلمة السر:");
+      if (pass === "1414") {
+        document.getElementById("tableSection").style.display = "block";
+        renderTable();
+      } else {
+        alert("❌ كلمة السر غلط!");
+      }
+    }
+  </script>
+</body>
+</html>
